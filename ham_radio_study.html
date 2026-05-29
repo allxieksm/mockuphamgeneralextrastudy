@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ham Radio General — Study App</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend+Deca:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --surface: #16213e;
+    --card: #0f3460;
+    --accent: #e94560;
+    --accent2: #f5a623;
+    --green: #4ade80;
+    --text: #f0f0f0;
+    --text-muted: #a0aec0;
+    --radius: 16px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --font-body: 'Atkinson Hyperlegible', Georgia, serif;
+    --font-ui: 'Lexend Deca', sans-serif;
+    --font-size: 1.25rem;
+    --line-height: 1.85;
+    --letter-spacing: 0.04em;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    font-size: var(--font-size);
+    line-height: var(--line-height);
+    letter-spacing: var(--letter-spacing);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1rem;
+  }
+
+  .app { max-width: 820px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    padding: 2rem 0 1.5rem;
+    font-family: var(--font-ui);
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--accent2);
+  }
+
+  header p {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+    font-family: var(--font-ui);
+  }
+
+  /* --- STATS BAR --- */
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat {
+    background: var(--surface);
+    border-radius: 50px;
+    padding: 0.4rem 1.1rem;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .stat span { color: var(--text); font-weight: 700; }
+
+  /* --- PROGRESS BAR --- */
+  .progress-wrap {
+    background: var(--surface);
+    border-radius: 50px;
+    height: 10px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 50px;
+    transition: width 0.4s ease;
+  }
+
+  /* --- FLASHCARD --- */
+  .card-wrap {
+    perspective: 1200px;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 2rem 2rem 1.5rem;
+    border: 2px solid rgba(255,255,255,0.07);
+    position: relative;
+  }
+
+  .card-meta {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .difficulty-badge {
+    padding: 0.2rem 0.7rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: var(--font-ui);
+  }
+  .difficulty-badge.new { background: #3b82f6; color: #fff; }
+  .difficulty-badge.learning { background: var(--accent2); color: #1a1a2e; }
+  .difficulty-badge.known { background: var(--green); color: #1a1a2e; }
+
+  .question-text {
+    font-size: 1.3rem;
+    line-height: 1.9;
+    letter-spacing: 0.045em;
+    margin-bottom: 1.5rem;
+    color: #f0f0f0;
+    word-spacing: 0.1em;
+  }
+
+  /* --- ANSWER OPTIONS --- */
+  .options {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+    word-spacing: 0.1em;
+    padding: 0.9rem 1.2rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent2);
+    background: rgba(245,166,35,0.08);
+    transform: translateX(4px);
+  }
+
+  .option-btn .letter {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent2);
+    min-width: 1.4rem;
+    padding-top: 0.15rem;
+  }
+
+  .option-btn.correct {
+    background: rgba(74,222,128,0.15);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    background: rgba(233,69,96,0.15);
+    border-color: var(--accent);
+    color: #fff;
+    opacity: 0.7;
+  }
+
+  .option-btn.reveal-correct {
+    background: rgba(74,222,128,0.12);
+    border-color: var(--green);
+  }
+
+  /* --- FEEDBACK --- */
+  .feedback {
+    display: none;
+    padding: 1rem 1.2rem;
+    border-radius: 12px;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .feedback.correct { background: rgba(74,222,128,0.15); border-left: 4px solid var(--green); color: var(--green); }
+  .feedback.wrong { background: rgba(233,69,96,0.15); border-left: 4px solid var(--accent); color: #f87171; }
+
+  @keyframes fadeIn { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: none; } }
+
+  /* --- BUTTONS ROW --- */
+  .btn-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.4rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    display: none;
+  }
+  .btn-primary:hover { background: #c73050; transform: translateY(-1px); }
+
+  .btn-audio {
+    background: var(--surface);
+    color: var(--accent2);
+    border: 2px solid var(--accent2);
+    margin-left: auto;
+  }
+  .btn-audio:hover { background: rgba(245,166,35,0.1); }
+
+  .btn-skip {
+    background: transparent;
+    color: var(--text-muted);
+    border: 2px solid rgba(255,255,255,0.1);
+  }
+  .btn-skip:hover { border-color: var(--text-muted); }
+
+  /* --- SESSION COMPLETE --- */
+  .session-complete {
+    display: none;
+    text-align: center;
+    padding: 3rem 1rem;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .session-complete .big-score {
+    font-size: 5rem;
+    font-weight: 700;
+    font-family: var(--font-ui);
+    color: var(--accent2);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .session-complete h2 {
+    font-family: var(--font-ui);
+    font-size: 1.5rem;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+
+  .session-complete p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    font-family: var(--font-ui);
+  }
+
+  .btn-restart {
+    background: var(--accent2);
+    color: #1a1a2e;
+    font-size: 1.1rem;
+    padding: 0.9rem 2rem;
+  }
+  .btn-restart:hover { background: #d4911a; }
+
+  /* --- SECTION BREAK --- */
+  .section-label {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.4rem;
+  }
+
+  /* --- SETTINGS TOGGLE --- */
+  .settings-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .toggle-btn {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 50px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toggle-btn.active {
+    background: var(--card);
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* --- QUEUE INDICATOR --- */
+  .queue-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid rgba(255,255,255,0.1);
+    transition: all 0.2s;
+  }
+  .dot.current { background: var(--accent2); border-color: var(--accent2); transform: scale(1.3); }
+  .dot.done-correct { background: var(--green); border-color: var(--green); }
+  .dot.done-wrong { background: var(--accent); border-color: var(--accent); }
+
+  @media (max-width: 600px) {
+    .question-text { font-size: 1.15rem; }
+    .option-btn { font-size: 1rem; }
+    header h1 { font-size: 1.5rem; }
+    .card { padding: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>📻 Ham General Class</h1>
+    <p>Spaced repetition · Dyslexia-friendly · Audio read-aloud</p>
+  </header>
+
+  <div class="settings-row" id="settingsRow">
+    <button class="toggle-btn active" id="toggleAudio" onclick="toggleAutoAudio()">🔊 Auto-read on</button>
+    <button class="toggle-btn active" id="toggleChapter" onclick="cycleFilter()">📂 All chapters</button>
+    <button class="toggle-btn" id="toggleMissed" onclick="toggleMissedOnly()">❌ Missed only</button>
+  </div>
+
+  <div class="stats-bar" id="statsBar">
+    <div class="stat">📚 Total: <span id="statTotal">0</span></div>
+    <div class="stat">✅ Known: <span id="statKnown">0</span></div>
+    <div class="stat">🔁 Learning: <span id="statLearning">0</span></div>
+    <div class="stat">🎯 Session: <span id="statSession">0/15</span></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="queue-dots" id="queueDots"></div>
+
+  <div id="cardArea">
+    <div class="card-wrap">
+      <div class="card">
+        <div class="card-meta">
+          <span id="cardCode" class="section-label">Loading...</span>
+          <span class="difficulty-badge new" id="diffBadge">New</span>
+        </div>
+        <div class="question-text" id="questionText">Loading question pool...</div>
+        <div class="options" id="optionsArea"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next →</button>
+          <button class="btn btn-skip" onclick="skipQuestion()">Skip</button>
+          <button class="btn btn-audio" onclick="readAloud()">🔊 Read</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="session-complete" id="sessionComplete">
+    <div class="big-score" id="scoreDisplay">—</div>
+    <h2 id="scoreMsg">Session Complete!</h2>
+    <p id="scoreDetail"></p>
+    <button class="btn btn-restart" onclick="startSession()">Start Next Session 🚀</button>
+  </div>
+</div>
+
+<script>
+// =============================================
+// QUESTION POOL — Full General Class 2023-2027
+// =============================================
+const QUESTIONS = [
+// Chapter 2 — Operating
+{id:"G2A12",chapter:2,topic:"Basic Operating",q:"What is the recommended way to break into a conversation when using phone?",opts:["Say 'QRZ' several times followed by your call sign","Say your call sign during a break between transmissions","Say 'Break Break Break' and wait for a response","Say 'CQ' followed by the call sign of either station"],ans:1},
+{id:"G2A13",chapter:2,topic:"Basic Operating",q:"What does the expression 'CQ DX' usually indicate?",opts:["A general call for any station","The caller is listening for a station in Germany","The caller is looking for any station outside their own country","This is a form of distress call"],ans:2},
+{id:"G2B01",chapter:2,topic:"Good Practices",q:"What action should be taken if the frequency on which a net normally meets is in use just before the net begins?",opts:["Reduce your output power and start the net as usual","Increase your power output so net participants can hear you","Ask if the net may use the frequency, or move to a nearby clear frequency","Cancel the net for that day"],ans:2},
+{id:"G2B02",chapter:2,topic:"Good Practices",q:"What should be done if a net is about to begin on a frequency you and another station are using?",opts:["Move to a different frequency as a courtesy to the net","Tell the net they must move to another frequency","Reduce power to avoid interfering with the net","Pause between transmissions to give the net a chance to change frequency"],ans:0},
+{id:"G2B04",chapter:2,topic:"Good Practices",q:"What minimum frequency separation between CW signals should be allowed to minimize interference?",opts:["5 to 50 Hz","150 to 500 Hz","1 to 3 kHz","3 to 6 kHz"],ans:1},
+{id:"G2B05",chapter:2,topic:"Good Practices",q:"What minimum frequency separation between SSB signals should be allowed to minimize interference?",opts:["Between 150 and 500 Hz","Approximately 3 kHz","Approximately 6 kHz","Approximately 10 kHz"],ans:1},
+{id:"G2B06",chapter:2,topic:"Good Practices",q:"What minimum frequency separation between 170 Hz shift RTTY signals should be allowed to minimize interference?",opts:["60 Hz","250 to 500 Hz","Approximately 3 kHz","170 Hz"],ans:1},
+{id:"G2B07",chapter:2,topic:"Good Practices",q:"What is a band plan?",opts:["A voluntary guideline for band use beyond the divisions established by the FCC","A guideline from the FCC for making amateur frequency band allocations","A guideline from the ITU for making amateur frequency band allocations","A plan devised by a club to best use a frequency band during a contest"],ans:0},
+{id:"G2B08",chapter:2,topic:"Good Practices",q:"What is the 'DX window' in a voluntary band plan?",opts:["A portion of the band that should not be used for contacts between stations within the 48 contiguous United States","An FCC rule that prohibits contacts between stations within the United States on that band segment","An FCC rule that allows only digital contacts in that portion of the band","A portion of the band set aside for digital contacts only"],ans:0},
+{id:"G2B09",chapter:2,topic:"Good Practices",q:"What should you do to comply with good amateur practice when choosing a frequency for Slow-Scan TV (SSTV) operation?",opts:["Transmit only on lower sideband","Transmit your callsign as an SSTV image for 1 minute to ensure a clear frequency","Select a frequency in the portion of the band set aside for digital operation","Follow generally accepted band plans for SSTV operation"],ans:3},
+{id:"G2B10",chapter:2,topic:"Good Practices",q:"What should you do to comply with good amateur practice when choosing a frequency for radio-teletype (RTTY) operation?",opts:["Call CQ in Morse code before attempting to establish a contact in RTTY","Select a frequency in the upper end of the phone band","Select a frequency in the lower end of the phone band","Follow generally accepted band plans for RTTY operation"],ans:3},
+{id:"G2B11",chapter:2,topic:"Good Practices",q:"What should you do to comply with good amateur practice when choosing a frequency for HF PSK operation?",opts:["Call CQ in Morse code before attempting to establish a contact in PSK","Select a frequency in the upper end of the phone band","Select a frequency in the lower end of the phone band","Follow generally accepted band plans for PSK operation"],ans:3},
+{id:"G2B12",chapter:2,topic:"Good Practices",q:"What is a practical way to avoid harmful interference when selecting a frequency to call CQ using phone?",opts:["Ask if the frequency is in use, say your callsign, and listen for a response","Keep your CQ to less than 2 minutes in length","Listen for 2 minutes before calling CQ","Call CQ at low power first and increase power if no interference"],ans:0},
+{id:"G2B13",chapter:2,topic:"Good Practices",q:"What is a practical way to avoid harmful interference when calling CQ using Morse code or CW?",opts:["Send the letter 'V' 12 times and then listen for a response","Keep your CQ to less than 2 minutes in length","Send 'QRL? de' followed by your callsign and listen for a response","Call CQ at low power first; if no interference then increase power"],ans:2},
+{id:"G2D08",chapter:2,topic:"Logging",q:"Why do many amateurs keep a log even though the FCC doesn't require it?",opts:["The ITU requires a log of all international contacts","The ITU requires a log of all international third party traffic","The log provides evidence of operation needed to renew a license without retest","To help with a reply if the FCC requests information on who was control operator at a given date and time"],ans:3},
+{id:"G2D09",chapter:2,topic:"Logging",q:"What information is traditionally contained in a station log?",opts:["Date and time of contact","Band and/or frequency of the contact","Call sign of station contacted and the signal report given","All of these choices are correct"],ans:3},
+{id:"G2B03",chapter:2,topic:"Managing Interference",q:"What should you do if you notice increasing interference from other activity on a frequency you are using?",opts:["Tell the interfering stations to change frequency since you were there first","Report the interference to your local Amateur Auxiliary Coordinator","Move your contact to another frequency","Turn on your amplifier"],ans:2},
+{id:"G2A01",chapter:2,topic:"Modes",q:"Which sideband is most commonly used for phone communications on the bands above 20 meters?",opts:["Upper Sideband","Lower Sideband","Vestigial Sideband","Double Sideband"],ans:0},
+{id:"G2A02",chapter:2,topic:"Modes",q:"Which sideband is commonly used on the 160, 75, and 40 meter bands?",opts:["Upper Sideband","Lower Sideband","Vestigial Sideband","Double Sideband"],ans:1},
+{id:"G2A03",chapter:2,topic:"Modes",q:"Which sideband is commonly used in the VHF and UHF bands?",opts:["Upper Sideband","Lower Sideband","Vestigial Sideband","Double Sideband"],ans:0},
+{id:"G2A04",chapter:2,topic:"Modes",q:"Which mode is most commonly used for voice communications on the 17 and 12 meter bands?",opts:["Upper Sideband","Lower Sideband","Vestigial Sideband","Double Sideband"],ans:0},
+{id:"G2A05",chapter:2,topic:"Modes",q:"Which mode of voice communication is most commonly used on the High Frequency amateur bands?",opts:["FM","AM","SSB","PM"],ans:2},
+{id:"G2A06",chapter:2,topic:"Modes",q:"Which of the following is an advantage when using single sideband compared to other voice modes on the HF amateur bands?",opts:["Very high fidelity voice modulation","Less bandwidth used and high power efficiency","Ease of tuning on receive","Less subject to static crashes"],ans:1},
+{id:"G2A07",chapter:2,topic:"Modes",q:"Which of the following statements is true of the single sideband (SSB) voice mode?",opts:["Only one sideband and the carrier are transmitted; the other sideband is suppressed","Only one sideband is transmitted; the other sideband and carrier are suppressed","SSB voice transmissions have higher average power than any other mode","SSB is the only mode authorized on the 160, 75 and 40 meter amateur bands"],ans:1},
+{id:"G2A08",chapter:2,topic:"Modes",q:"Which of the following statements is true of single sideband (SSB) voice mode?",opts:["It is a form of amplitude modulation in which one sideband and the carrier are suppressed","It is a form of frequency modulation in which higher frequencies are emphasized","It reproduces upper frequencies more efficiently than lower frequencies","It is the only voice mode authorized on the HF bands between 14 and 30 MHz"],ans:0},
+{id:"G2A09",chapter:2,topic:"Modes",q:"Why do most amateur stations use lower sideband on the 160, 75 and 40 meter bands?",opts:["The lower sideband is more efficient at these frequency bands","The lower sideband is the only sideband legal on these frequency bands","Because it is fully compatible with an AM detector","Current amateur practice is to use lower sideband on these frequency bands"],ans:3},
+{id:"G2A10",chapter:2,topic:"HF Transmitting",q:"Which of the following statements is true of VOX operation?",opts:["The received signal is more natural sounding","VOX allows hands-free operation","Frequency spectrum is conserved","The duty cycle of the transmitter is reduced"],ans:1},
+{id:"G2A11",chapter:2,topic:"HF Transmitting",q:"Which of the following user adjustable controls are usually associated with VOX circuitry?",opts:["Anti-VOX","VOX Delay","VOX Sensitivity","All of these choices are correct"],ans:3},
+{id:"G2F01",chapter:2,topic:"CW",q:"Which of the following describes full break-in telegraphy (QSK)?",opts:["Breaking stations send the Morse code prosign BK","Automatic keyers are used instead of hand keys","An operator must activate a manual send/receive switch before and after every transmission","Incoming signals are received between transmitted code character elements"],ans:3},
+{id:"G2F02",chapter:2,topic:"CW",q:"What should you do if a CW station sends 'QRS' when using Morse code?",opts:["Send slower","Change frequency","Increase your power","Repeat everything twice"],ans:0},
+{id:"G2F03",chapter:2,topic:"CW",q:"What does it mean when a CW operator sends 'KN' at the end of a transmission?",opts:["Listening for novice stations","Operating full break-in","Listening only for a specific station or stations","Closing station now"],ans:2},
+{id:"G2F04",chapter:2,topic:"CW",q:"What does it mean when a CW operator sends 'CL' at the end of a transmission?",opts:["Keep frequency clear","Operating full break-in","Listening only for a specific station or stations","Closing station"],ans:3},
+{id:"G2F05",chapter:2,topic:"CW",q:"What is the best speed to use answering a CQ in Morse Code?",opts:["The speed at which you are most comfortable copying","The speed at which the CQ was sent","A slow speed until contact is established","5 wpm, as all operators licensed to operate CW can copy this speed"],ans:1},
+{id:"G2F06",chapter:2,topic:"CW",q:"What does the term 'zero beat' mean in CW operation?",opts:["Matching the speed of the transmitting station","Operating split to avoid interference on frequency","Sending without error","Matching the frequency of the transmitting station"],ans:3},
+{id:"G2F07",chapter:2,topic:"CW",q:"When sending CW, what does a 'C' mean when added to the RST report?",opts:["Chirpy or unstable signal","Report was read from S meter reading rather than estimated","100 percent copy","Key clicks"],ans:0},
+{id:"G2F08",chapter:2,topic:"CW",q:"What prosign is sent using CW to indicate the end of a formal message?",opts:["SK","BK","AR","KN"],ans:2},
+{id:"G2F09",chapter:2,topic:"CW",q:"What does the Q signal 'QSL' mean when operating CW?",opts:["Send slower","We have already confirmed by card","I acknowledge receipt","We have worked before"],ans:2},
+{id:"G2F10",chapter:2,topic:"CW",q:"What does the Q signal 'QRQ' mean when operating CW?",opts:["Slow down","Send faster","Zero beat my signal","Quitting operation"],ans:1},
+{id:"G2F11",chapter:2,topic:"CW",q:"What does the Q signal 'QRV' mean when operating CW?",opts:["You are sending too fast","There is interference on the frequency","I am quitting for the day","I am ready to receive messages"],ans:3},
+// Digital
+{id:"G2E04",chapter:2,topic:"Digital",q:"Which of the following 20 meter band segments is most often used for most data transmissions?",opts:["14.000 - 14.050 MHz","14.070 - 14.100 MHz","14.150 - 14.225 MHz","14.275 - 14.350 MHz"],ans:1},
+{id:"G2E08",chapter:2,topic:"Digital",q:"What segment of the 80 meter band is most commonly used for data transmissions?",opts:["3570–3600 kHz","3500–3525 kHz","3700–3750 kHz","3775–3825 kHz"],ans:0},
+{id:"G2E09",chapter:2,topic:"Digital",q:"Where are PSK signals generally found on the 20 meter band?",opts:["In the low end of the phone band","In the high end of the phone band","In the weak signal portion of the band","Around 14.070 MHz"],ans:3},
+{id:"G8B11",chapter:2,topic:"Digital",q:"What part of the 20 meter band is most commonly used for PSK31 operation?",opts:["At the bottom of the slow-scan TV segment, near 14.230 MHz","At the top of the SSB phone segment, near 14.325 MHz","In the middle of the CW segment, near 14.100 MHz","Below the RTTY segment, near 14.070 MHz"],ans:3},
+{id:"G2E02",chapter:2,topic:"Digital",q:"How many data bits are sent in a single PSK31 character?",opts:["The number varies","5","7","8"],ans:0},
+{id:"G2E03",chapter:2,topic:"Digital",q:"What part of a data packet contains the routing and handling information?",opts:["Directory","Preamble","Header","Footer"],ans:2},
+{id:"G2E05",chapter:2,topic:"Digital",q:"Which of the following describes Baudot RTTY?",opts:["7-bit code, with start, stop and parity bits","Utilizes error detection and correction","5-bit code, with additional start and stop bits","Two major operating modes are SELCAL and LISTEN"],ans:2},
+{id:"G2E06",chapter:2,topic:"Digital",q:"What is the most common frequency shift for RTTY emissions in the amateur HF bands?",opts:["85 Hz","170 Hz","425 Hz","850 Hz"],ans:1},
+{id:"G2E07",chapter:2,topic:"Digital",q:"What does the abbreviation 'RTTY' stand for?",opts:["'Returning To You', meaning 'your turn to transmit'","Radio-Teletype","A general call to all digital stations","Repeater Transmission Type"],ans:1},
+{id:"G2E10",chapter:2,topic:"Digital",q:"What is a major advantage of MFSK16 compared to other digital modes?",opts:["It is much higher speed than RTTY","It is much narrower bandwidth than most digital modes","It has built-in error correction","It offers good performance in weak signal environments without error correction"],ans:3},
+{id:"G2E11",chapter:2,topic:"Digital",q:"What does the abbreviation 'MFSK' stand for?",opts:["Manual Frequency Shift Keying","Multi (or Multiple) Frequency Shift Keying","Manual Frequency Sideband Keying","Multi (or Multiple) Frequency Sideband Keying"],ans:1},
+// Emergency
+{id:"G1B04",chapter:2,topic:"Emergency",q:"Which of the following must be true before an amateur station may provide news information to the media during a disaster?",opts:["The information must directly relate to immediate safety of human life or protection of property and there is no other means of communication available","The exchange must be approved by a local emergency preparedness official and transmitted on officially designated frequencies","The FCC must have declared a state of emergency","Both amateur stations must be RACES stations"],ans:0},
+{id:"G2C01",chapter:2,topic:"Emergency",q:"When normal communications systems are not available, what means may an amateur station use to provide essential communications when there is an immediate threat to safety?",opts:["Only transmissions sent on internationally recognized emergency channels","Any means, but only to RACES recognized emergency stations","Any means of radiocommunication at its disposal","Only those means of radiocommunication for which the station is licensed"],ans:2},
+{id:"G2C02",chapter:2,topic:"Emergency",q:"Who may be the control operator of an amateur station transmitting in RACES to assist relief operations during a disaster?",opts:["Only a person holding an FCC issued amateur operator license","Only a RACES net control operator","Only official emergency stations may transmit during a disaster","Any control operator when normal communication systems are operational"],ans:0},
+{id:"G2C04",chapter:2,topic:"Emergency",q:"When is an amateur station prevented from using any means at its disposal to assist another station in distress?",opts:["Only when transmitting in RACES","Only when authorized by FCC rule","Never","Only on authorized HF frequencies"],ans:2},
+{id:"G2C07",chapter:2,topic:"Emergency",q:"What is the first thing you should do if you are communicating with another amateur station and hear a station in distress break in?",opts:["Continue your communication because you were on frequency first","Acknowledge the station in distress and determine what assistance may be needed","Change to a different frequency","Immediately cease all transmissions"],ans:1},
+{id:"G2C11",chapter:2,topic:"Emergency",q:"What information should be given to a station answering a distress transmission?",opts:["The ITU region and grid square locator of the emergency","The location and nature of the emergency","The time that the emergency occurred and the local weather","The name of the local emergency coordinator"],ans:1},
+{id:"G2C12",chapter:2,topic:"Emergency",q:"What frequency should be used to send a distress call?",opts:["Whatever frequency has the best chance of communicating the distress message","3873 kHz at night or 7285 kHz during the day","Only frequencies that are within your operating privileges","Only frequencies used by police, fire or emergency medical services"],ans:0},
+// Chapter 3 — Rules
+{id:"G2D01",chapter:3,topic:"FCC / Auxiliary",q:"What is the Amateur Auxiliary to the FCC?",opts:["Amateur volunteers who are formally enlisted to monitor the airwaves for rules violations","Amateur volunteers who conduct amateur licensing examinations","Amateur volunteers who conduct frequency coordination for amateur VHF repeaters","Amateur volunteers who use their station equipment to help civil defense organizations"],ans:0},
+{id:"G2D02",chapter:3,topic:"FCC / Auxiliary",q:"What are the objectives of the Amateur Auxiliary?",opts:["To conduct efficient and orderly amateur licensing examinations","To encourage amateur self-regulation and compliance with the rules","To coordinate repeaters for efficient and orderly spectrum usage","To provide emergency and public safety communications"],ans:1},
+{id:"G2D03",chapter:3,topic:"FCC / Auxiliary",q:"What skills learned during 'Fox Hunts' are of help to the Amateur Auxiliary?",opts:["Identification of out of band operation","Direction-finding skills used to locate stations violating FCC Rules","Identification of different call signs","Hunters have an opportunity to transmit on non-amateur frequencies"],ans:1},
+{id:"G1B01",chapter:3,topic:"FAA Rules",q:"What is the maximum height above ground to which an antenna structure may be erected without requiring notification to the FAA and registration with the FCC?",opts:["50 feet","100 feet","200 feet","300 feet"],ans:2},
+{id:"G1D02",chapter:3,topic:"Examiner Rules",q:"What license examinations may you administer when you are an accredited VE holding a General Class operator license?",opts:["Novice","General","Technician","All elements"],ans:2},
+{id:"G1D05",chapter:3,topic:"Examiner Rules",q:"Which of the following is sufficient for you to be an administering VE for a Technician Class operator license examination?",opts:["Notification to the FCC that you want to give an examination","Receipt of a CSCE for General class","Possession of properly obtained telegraphy and written examinations","A FCC General class or higher license and VEC accreditation"],ans:3},
+{id:"G1D10",chapter:3,topic:"Examiner Rules",q:"What is the minimum age that one must be to qualify as an accredited Volunteer Examiner?",opts:["12 years","18 years","21 years","There is no age limit"],ans:1},
+{id:"G1D11",chapter:3,topic:"Examiner Rules",q:"What criteria must be met for a non U.S. citizen to be an accredited Volunteer Examiner?",opts:["The person must be a resident of the U.S. for a minimum of 5 years","The person must hold a U.S. amateur radio license of General class or above","The person's home citizenship must be in the ITU 2 region","None of these answers is correct; non U.S. citizens cannot be volunteer examiners"],ans:1},
+{id:"G1D12",chapter:3,topic:"Examiner Rules",q:"Volunteer Examiners are accredited by what organization?",opts:["The Federal Communications Commission","The Universal Licensing System","A Volunteer Examiner Coordinator","The Wireless Telecommunications Bureau"],ans:2},
+{id:"G1D13",chapter:3,topic:"Examiner Rules",q:"When may you participate as a VE in administering an amateur radio license examination?",opts:["Once you have notified the FCC that you want to give an examination","Once you have a CSCE for General class","Once your General class license appears in the FCC's ULS database","Once you have been granted your General class license and received your VEC accreditation"],ans:3},
+{id:"G1D04",chapter:3,topic:"Examination Rules",q:"Which of the following are requirements for administering a Technician Class operator examination?",opts:["At least three VEC-accredited General Class or higher VEs must be present","At least two VEC-accredited General Class or higher VEs must be present","At least two General Class or higher VEs must be present, but only one need be VEC accredited","At least three VEs of Technician Class or higher must be present"],ans:0},
+{id:"G1D08",chapter:3,topic:"Examination Rules",q:"What document must be issued to a person that passes an exam element?",opts:["FCC form 605","CSCE","CCSA","NCVEC form 605"],ans:1},
+{id:"G1D09",chapter:3,topic:"Examination Rules",q:"How long is a Certificate of Successful Completion of Examination (CSCE) valid for exam element credit?",opts:["30 days","180 days","365 days","For as long as your current license is valid"],ans:2},
+{id:"G1D01",chapter:3,topic:"Identification",q:"What is the proper way to identify when transmitting on General class frequencies if you have a CSCE but your upgrade has not appeared in the ULS database?",opts:["Give your call sign followed by the words 'General class'","No special identification is needed","Give your call sign followed by the words 'temporary AG'","Give your call sign followed the abbreviation 'CSCE'"],ans:2},
+{id:"G1D03",chapter:3,topic:"Identification",q:"Which of the following band segments may you operate on if you are a Technician Class operator and have a CSCE for General Class privileges?",opts:["Only the Technician band segments until your upgrade is posted on the FCC database","Only on the Technician band segments until your license arrives in the mail","On any General Class band segment","On any General Class Band segment except 30 and 60 meters"],ans:2},
+{id:"G1E09",chapter:3,topic:"Identification",q:"What language must you use when identifying your station if you are using a language other than English?",opts:["The language being used for the contact","Any language if the US has a third party agreement with that country","English","Any language of a country that is a member of the ITU"],ans:2},
+{id:"G1A01",chapter:3,topic:"Frequency Privileges",q:"On which of the following bands is a General Class license holder granted all amateur frequency privileges?",opts:["20, 17, and 12 meters","160, 80, 40, and 10 meters","160, 30, 17, 12, and 10 meters","160, 30, 17, 15, 12, and 10 meters"],ans:2},
+{id:"G1A02",chapter:3,topic:"Frequency Privileges",q:"On which of the following bands is phone operation prohibited?",opts:["160 meters","30 meters","17 meters","12 meters"],ans:1},
+{id:"G1A04",chapter:3,topic:"Frequency Privileges",q:"Which amateur band restricts communication to specific channels, using only USB voice, and prohibits all other modes?",opts:["11 meters","12 meters","30 meters","60 meters"],ans:3},
+{id:"G1A05",chapter:3,topic:"Frequency Privileges",q:"Which of the following frequencies is in the General Class portion of the 40 meter band?",opts:["7.250 MHz","7.500 MHz","40.200 MHz","40.500 MHz"],ans:0},
+{id:"G1A06",chapter:3,topic:"Frequency Privileges",q:"Which of the following frequencies is in the 12 meter band?",opts:["3.940 MHz","12.940 MHz","17.940 MHz","24.940 MHz"],ans:3},
+{id:"G1A07",chapter:3,topic:"Frequency Privileges",q:"Which of the following frequencies is within the General class portion of the 75 meter phone band?",opts:["1875 kHz","3750 kHz","3900 kHz","4005 kHz"],ans:2},
+{id:"G1A08",chapter:3,topic:"Frequency Privileges",q:"Which of the following frequencies is within the General Class portion of the 20 meter phone band?",opts:["14005 kHz","14105 kHz","14305 kHz","14405 kHz"],ans:2},
+{id:"G1A09",chapter:3,topic:"Frequency Privileges",q:"Which of the following frequencies is within the General Class portion of the 80 meter band?",opts:["1855 kHz","2560 kHz","3560 kHz","3650 kHz"],ans:2},
+{id:"G1A10",chapter:3,topic:"Frequency Privileges",q:"Which of the following frequencies is within the General Class portion of the 15 meter band?",opts:["14250 kHz","18155 kHz","21300 kHz","24900 kHz"],ans:2},
+{id:"G1A11",chapter:3,topic:"Frequency Privileges",q:"Which of the following frequencies is available to a control operator holding a General Class license?",opts:["28.020 MHz","28.350 MHz","28.550 MHz","All of these answers are correct"],ans:3},
+{id:"G1A13",chapter:3,topic:"Frequency Privileges",q:"Which amateur band is shared with the Citizens Radio Service?",opts:["10 meters","11 meters","12 meters","None"],ans:0},
+{id:"G1B02",chapter:3,topic:"Beacons",q:"With which of the following conditions must beacon stations comply?",opts:["Identification must be in Morse Code","The frequency must be coordinated with the National Beacon Organization","The frequency must be posted on the Internet or published in a national periodical","There must be no more than one beacon signal in the same band from a single location"],ans:3},
+{id:"G1B10",chapter:3,topic:"Beacons",q:"What is the power limit for beacon stations?",opts:["10 watts PEP output","20 watts PEP output","100 watts PEP output","200 watts PEP output"],ans:2},
+{id:"G1A14",chapter:3,topic:"Interference",q:"Which of the following applies when the FCC rules designate the amateur service as a secondary user?",opts:["Amateur stations must obtain permission from a primary service station before operating","Amateur stations are allowed to use the frequency band only during emergencies","Amateur stations are allowed to use the frequency band only if they do not cause harmful interference to primary users","Amateur stations may only operate during specific hours of the day"],ans:2},
+{id:"G1A15",chapter:3,topic:"Interference",q:"What must you do if, when operating on either the 30 or 60 meter bands, a station in the primary service interferes with your contact?",opts:["Notify the FCC's regional Engineer in Charge of the interference","Increase your transmitter's power to overcome the interference","Attempt to contact the station and request that it stop the interference","Stop transmitting at once and/or move to a clear frequency"],ans:3},
+{id:"G1E06",chapter:3,topic:"Interference",q:"Which of the following applies in the event of interference between a coordinated repeater and an uncoordinated repeater?",opts:["The licensee of the non-coordinated repeater has primary responsibility to resolve the interference","The licensee of the coordinated repeater has primary responsibility to resolve the interference","Both repeater licensees share equal responsibility to resolve the interference","The frequency coordinator bears primary responsibility to resolve the interference"],ans:0},
+{id:"G1E01",chapter:3,topic:"Third Party",q:"Which of the following would disqualify a third party from participating in stating a message over an amateur station?",opts:["The third party is a person previously licensed in the amateur service whose license had been revoked","The third party is not a U.S. citizen","The third party is a licensed amateur","The third party is speaking in a language other than English, French, or Spanish"],ans:0},
+{id:"G1E05",chapter:3,topic:"Third Party",q:"What types of messages for a third party in another country may be transmitted by an amateur station?",opts:["Any message, as long as the amateur operator is not paid","Only messages for other licensed amateurs","Only messages relating to amateur radio or remarks of a personal character, or messages relating to emergencies or disaster relief","No messages may be transmitted to foreign countries for third parties"],ans:2},
+{id:"G1E07",chapter:3,topic:"Third Party",q:"With which of the following is third-party traffic prohibited, except for messages directly involving emergencies?",opts:["Countries in ITU Region 2","Countries in ITU Region 1","Any country other than the United States, unless there is a third-party agreement in effect with that country","Any country which is not a member of the Internal Amateur Radio Union (IARU)"],ans:2},
+{id:"G1B05",chapter:3,topic:"Prohibited",q:"When may music be transmitted by an amateur station?",opts:["At any time, as long as it produces no spurious emissions","When it is unintentionally transmitted from the background at the transmitter","When it is transmitted on frequencies above 1215 MHz","When it is an incidental part of a space shuttle or ISS retransmission"],ans:3},
+{id:"G1B06",chapter:3,topic:"Prohibited",q:"When is an amateur station permitted to transmit secret codes?",opts:["During a declared communications emergency","To control a space station","Only when the information is of a routine, personal nature","Only with Special Temporary Authorization from the FCC"],ans:1},
+{id:"G1B08",chapter:3,topic:"Prohibited",q:"Which of the following is prohibited by the FCC Rules for amateur radio stations?",opts:["Transmission of music as the primary program material during a contact","The use of obscene or indecent words","Transmission of false or deceptive messages or signals","All of these answers are correct"],ans:3},
+{id:"G1C01",chapter:3,topic:"Power",q:"What is the maximum transmitting power an amateur station may use on 10.140 MHz?",opts:["200 watts PEP output","1000 watts PEP output","1500 watts PEP output","2000 watts PEP output"],ans:0},
+{id:"G1C02",chapter:3,topic:"Power",q:"What is the maximum transmitting power an amateur station may use on the 12 meter band?",opts:["1500 PEP output, except for 200 watts PEP output in the novice portion","200 watts PEP output","1500 watts PEP output","Effective radiated power equivalent to 50 watts from a half wave dipole"],ans:2},
+{id:"G1C04",chapter:3,topic:"Power",q:"What limitations, other than the 1500 watt PEP limit, are placed on transmitter power in the 14 MHz band?",opts:["Only the minimum power necessary to carry out the desired communications should be used","Power must be limited to 200 watts when transmitting between 14.100 MHz and 14.150 MHz","Power should be limited as necessary to avoid interference to another radio service on the frequency","Effective radiated power cannot exceed 3000 watts"],ans:0},
+{id:"G1C07",chapter:3,topic:"Power",q:"Which of the following is a requirement when a station is transmitting on the 60 meter band?",opts:["Transmissions may only use Lower Sideband (LSB)","Transmissions must use only CW or Data modes","Transmissions must not exceed an effective radiated power of 50 Watts PEP referred to a dipole antenna","Transmissions must not exceed an effective radiated power of 200 Watts PEP referred to a dipole antenna"],ans:2},
+{id:"G2D10",chapter:3,topic:"Power",q:"What is QRP operation?",opts:["Remote Piloted Model control","Low power transmit operation, typically about 5 watts","Transmission using Quick Response Protocol","Traffic Relay Procedure net operation"],ans:1},
+// Chapter 4 — Electronics
+{id:"G5B03",chapter:4,topic:"Ohm's Law",q:"How many watts of electrical power are used if 400 VDC is supplied to an 800-ohm load?",opts:["0.5 watts","200 watts","400 watts","3200 watts"],ans:1},
+{id:"G5B04",chapter:4,topic:"Ohm's Law",q:"How many watts of electrical power are used by a 12-VDC light bulb that draws 0.2 amperes?",opts:["2.4 watts","24 watts","6 watts","60 watts"],ans:0},
+{id:"G5B05",chapter:4,topic:"Ohm's Law",q:"How many watts are being dissipated when a current of 7.0 milliamperes flows through 1.25 kilohms?",opts:["Approximately 61 milliwatts","Approximately 39 milliwatts","Approximately 11 milliwatts","Approximately 9 milliwatts"],ans:0},
+{id:"G5B01",chapter:4,topic:"Decibels",q:"A two-times increase or decrease in power results in a change of how many dB?",opts:["2 dB","3 dB","6 dB","12 dB"],ans:1},
+{id:"G5B13",chapter:4,topic:"Decibels",q:"What percentage of power loss would result from a transmission line loss of 1 dB?",opts:["10.9%","12.2%","20.5%","25.9%"],ans:2},
+{id:"G5B07",chapter:4,topic:"RMS",q:"Which measurement of an AC signal is equivalent to a DC voltage of the same value?",opts:["The peak-to-peak value","The peak value","The RMS value","The reciprocal of the RMS value"],ans:2},
+{id:"G5B08",chapter:4,topic:"RMS",q:"What is the peak-to-peak voltage of a sine wave that has an RMS voltage of 120 volts?",opts:["84.8 volts","169.7 volts","240.0 volts","339.4 volts"],ans:3},
+{id:"G5B09",chapter:4,topic:"RMS",q:"What is the RMS voltage of a sine wave with a value of 17 volts peak?",opts:["8.5 volts","12 volts","24 volts","34 volts"],ans:1},
+{id:"G5B06",chapter:4,topic:"PEP",q:"What is the output PEP from a transmitter if an oscilloscope measures 200 volts peak-to-peak across a 50-ohm dummy load?",opts:["1.4 watts","100 watts","353.5 watts","400 watts"],ans:1},
+{id:"G5B11",chapter:4,topic:"PEP",q:"What is the ratio of peak envelope power to average power for an unmodulated carrier?",opts:[".707","1.00","1.414","2.00"],ans:1},
+{id:"G5B14",chapter:4,topic:"PEP",q:"What is the output PEP from a transmitter if an oscilloscope measures 500 volts peak-to-peak across a 50-ohm resistor?",opts:["8.75 watts","625 watts","2500 watts","5000 watts"],ans:1},
+{id:"G6A01",chapter:4,topic:"Resistors",q:"What will happen to the resistance if the temperature of a carbon resistor is increased?",opts:["It will increase by 20% for every 10 degrees centigrade","It will stay the same","It will change depending on the resistor's temperature coefficient rating","It will become time dependent"],ans:2},
+{id:"G6A13",chapter:4,topic:"Resistors",q:"What type of component is a thermistor?",opts:["A resistor that is resistant to changes in value with temperature variations","A device having a controlled change in resistance with temperature variations","A special type of transistor for use at very cold temperatures","A capacitor that changes value with temperature"],ans:1},
+{id:"G6A07",chapter:4,topic:"Inductors",q:"What is an advantage of using a ferrite core with a toroidal inductor?",opts:["Large values of inductance may be obtained","The magnetic properties of the core may be optimized for a specific range of frequencies","Most of the magnetic field is contained in the core","All of these choices are correct"],ans:3},
+{id:"G6A08",chapter:4,topic:"Inductors",q:"How should two solenoid inductors be placed so as to minimize their mutual inductance?",opts:["In line with their winding axis","With their winding axes parallel to each other","With their winding axes at right angles to each another","Within the same shielded enclosure"],ans:2},
+{id:"G6A02",chapter:4,topic:"Capacitors",q:"What type of capacitor is often used in power-supply circuits to filter the rectified AC?",opts:["Disc ceramic","Vacuum variable","Mica","Electrolytic"],ans:3},
+{id:"G6A04",chapter:4,topic:"Capacitors",q:"Which of the following is an advantage of an electrolytic capacitor?",opts:["Tight tolerance","Non-polarized","High capacitance for given volume","Inexpensive RF capacitor"],ans:2},
+{id:"G5B02",chapter:4,topic:"Circuits",q:"How does the total current relate to the individual currents in each branch of a parallel circuit?",opts:["It equals the average of each branch current","It decreases as more parallel branches are added to the circuit","It equals the sum of the currents through each branch","It is the sum of the reciprocal of each individual voltage drop"],ans:2},
+{id:"G5C04",chapter:4,topic:"Circuits",q:"What is the total resistance of three 100-ohm resistors in parallel?",opts:[".30 ohms",".33 ohms","33.3 ohms","300 ohms"],ans:2},
+{id:"G5C01",chapter:4,topic:"Transformers",q:"What causes a voltage to appear across the secondary winding of a transformer when an AC voltage source is connected across its primary winding?",opts:["Capacitive coupling","Displacement current coupling","Mutual inductance","Mutual capacitance"],ans:2},
+{id:"G5C06",chapter:4,topic:"Transformers",q:"What is the voltage across a 500-turn secondary winding in a transformer if the 2250-turn primary is connected to 120 VAC?",opts:["2370 volts","540 volts","26.7 volts","5.9 volts"],ans:2},
+{id:"G5A02",chapter:4,topic:"Reactance",q:"What is reactance?",opts:["Opposition to the flow of direct current caused by resistance","Opposition to the flow of alternating current caused by capacitance or inductance","A property of ideal resistors in AC circuits","A large spark produced at switch contacts when an inductor is deenergized"],ans:1},
+{id:"G5A05",chapter:4,topic:"Reactance",q:"How does a coil react to AC?",opts:["As the frequency of the applied AC increases, the reactance decreases","As the amplitude of the applied AC increases, the reactance increases","As the amplitude of the applied AC increases, the reactance decreases","As the frequency of the applied AC increases, the reactance increases"],ans:3},
+{id:"G5A06",chapter:4,topic:"Reactance",q:"How does a capacitor react to AC?",opts:["As the frequency of the applied AC increases, the reactance decreases","As the frequency of the applied AC increases, the reactance increases","As the amplitude of the applied AC increases, the reactance increases","As the amplitude of the applied AC increases, the reactance decreases"],ans:0},
+{id:"G5A01",chapter:4,topic:"Impedance",q:"What is impedance?",opts:["The electric charge stored by a capacitor","The inverse of resistance","The opposition to the flow of current in an AC circuit","The force of repulsion between two similar electric fields"],ans:2},
+{id:"G5A07",chapter:4,topic:"Impedance",q:"What happens when the impedance of an electrical load is equal to the internal impedance of the power source?",opts:["The source delivers minimum power to the load","The electrical load is shorted","No current can flow through the circuit","The source can deliver maximum power to the load"],ans:3},
+{id:"G5A08",chapter:4,topic:"Impedance",q:"Why is impedance matching important?",opts:["So the source can deliver maximum power to the load","So the load will draw minimum power from the source","To ensure that there is less resistance than reactance in the circuit","To ensure that the resistance and reactance in the circuit are equal"],ans:0},
+{id:"G6B01",chapter:4,topic:"Diodes",q:"What is the peak-inverse-voltage rating of a rectifier?",opts:["The maximum voltage the rectifier will handle in the conducting direction","1.4 times the AC frequency","The maximum voltage the rectifier will handle in the non-conducting direction","2.8 times the AC frequency"],ans:2},
+{id:"G6B03",chapter:4,topic:"Diodes",q:"What is the approximate junction threshold voltage of a germanium diode?",opts:["0.1 volt","0.3 volts","0.7 volts","1.0 volts"],ans:1},
+{id:"G6B05",chapter:4,topic:"Diodes",q:"What is the approximate junction threshold voltage of a silicon diode?",opts:["0.1 volt","0.3 volts","0.7 volts","1.0 volts"],ans:2},
+{id:"G6B07",chapter:4,topic:"Transistors",q:"What are the stable operating points for a bipolar transistor used as a switch in a logic circuit?",opts:["Its saturation and cut-off regions","Its active region (between the cut-off and saturation regions)","Between its peak and valley current points","Between its enhancement and deletion modes"],ans:0},
+{id:"G6B09",chapter:4,topic:"Transistors",q:"Which of the following describes the construction of a MOSFET?",opts:["The gate is formed by a back-biased junction","The gate is separated from the channel with a thin insulating layer","The source is separated from the drain by a thin insulating layer","The source is formed by depositing metal on silicon"],ans:1},
+{id:"G7B07",chapter:4,topic:"Oscillators",q:"What are the basic components of virtually all oscillators?",opts:["An amplifier and a divider","A frequency multiplier and a mixer","A circulator and a filter operating in a feed-forward loop","A filter and an amplifier operating in a feedback loop"],ans:3},
+{id:"G7B09",chapter:4,topic:"Oscillators",q:"What determines the frequency of an LC oscillator?",opts:["The number of stages in the counter","The number of stages in the divider","The inductance and capacitance in the tank circuit","The time delay of the lag circuit"],ans:2},
+{id:"G7A01",chapter:4,topic:"Power Supplies",q:"What safety feature does a power-supply bleeder resistor provide?",opts:["It acts as a fuse for excess voltage","It discharges the filter capacitors","It removes shock hazards from the induction coils","It eliminates ground-loop current"],ans:1},
+{id:"G7A16",chapter:4,topic:"Power Supplies",q:"What portion of the AC cycle is converted to DC by a half-wave rectifier?",opts:["90 degrees","180 degrees","270 degrees","360 degrees"],ans:1},
+{id:"G7A17",chapter:4,topic:"Power Supplies",q:"What portion of the AC cycle is converted to DC by a full-wave rectifier?",opts:["90 degrees","180 degrees","270 degrees","360 degrees"],ans:3},
+// Chapter 5 — Modes/Circuits
+{id:"G8A01",chapter:5,topic:"AM",q:"What is the name of the process that changes the envelope of an RF wave to convey information?",opts:["Phase modulation","Frequency modulation","Spread Spectrum modulation","Amplitude modulation"],ans:3},
+{id:"G8A06",chapter:5,topic:"AM",q:"What is one advantage of carrier suppression in a single-sideband phone transmission?",opts:["Audio fidelity is improved","Greater modulation percentage is obtainable with lower distortion","More transmitter power can be put into the remaining sideband","Simpler receiving equipment can be used"],ans:2},
+{id:"G8A07",chapter:5,topic:"AM",q:"Which of the following phone emissions uses the narrowest frequency bandwidth?",opts:["Single sideband","Double sideband","Phase modulation","Frequency modulation"],ans:0},
+{id:"G8A02",chapter:5,topic:"FM/PM",q:"What is the name of the process that changes the phase angle of an RF wave to convey information?",opts:["Phase convolution","Phase modulation","Angle convolution","Radian Inversion"],ans:1},
+{id:"G8A03",chapter:5,topic:"FM/PM",q:"What is the name of the process which changes the frequency of an RF wave to convey information?",opts:["Frequency convolution","Frequency transformation","Frequency conversion","Frequency modulation"],ans:3},
+{id:"G8A11",chapter:5,topic:"FM/PM",q:"What happens to the RF carrier signal when a modulating audio signal is applied to an FM transmitter?",opts:["The carrier frequency changes proportionally to the instantaneous amplitude of the modulating signal","The carrier frequency changes proportionally to the amplitude and frequency of the modulating signal","The carrier amplitude changes proportionally to the instantaneous frequency of the modulating signal","The carrier phase changes proportionally to the instantaneous amplitude of the modulating signal"],ans:0},
+{id:"G8B05",chapter:5,topic:"FM",q:"Why isn't frequency modulated (FM) phone used below 29.5 MHz?",opts:["The transmitter efficiency for this mode is low","Harmonics could not be attenuated to practical levels","The bandwidth would exceed FCC limits","The frequency stability would not be adequate"],ans:2},
+{id:"G8B06",chapter:5,topic:"FM",q:"What is the total bandwidth of an FM-phone transmission having a 5 kHz deviation and a 3 kHz modulating frequency?",opts:["3 kHz","5 kHz","8 kHz","16 kHz"],ans:3},
+{id:"G8B09",chapter:5,topic:"Digital Modes",q:"What do RTTY, Morse code, PSK31 and packet communications have in common?",opts:["They require the same bandwidth","They are digital modes","They use on/off keying","They use phase shift modulation"],ans:1},
+{id:"G8B03",chapter:5,topic:"Mixers",q:"What stage in a transmitter would change a 5.3 MHz input signal to 14.3 MHz?",opts:["A mixer","A beat frequency oscillator","A frequency multiplier","A linear translator"],ans:0},
+{id:"G8B12",chapter:5,topic:"Mixers",q:"What is another term for the mixing of two RF signals?",opts:["Heterodyning","Synthesizing","Cancellation","Multiplying"],ans:0},
+{id:"G8A09",chapter:5,topic:"Signal Quality",q:"What control is typically adjusted for proper ALC setting on an amateur single sideband transceiver?",opts:["The RF Clipping Level","Audio or microphone gain","Antenna inductance or capacitance","Attenuator Level"],ans:1},
+{id:"G7A08",chapter:5,topic:"Receivers",q:"What circuit is used to process signals from the RF amplifier and local oscillator and send the result to the IF filter in a superheterodyne receiver?",opts:["Balanced modulator","IF amplifier","Mixer","Detector"],ans:2},
+{id:"G7A09",chapter:5,topic:"Receivers",q:"What circuit is used to process signals from the IF amplifier and BFO and send the result to the AF amplifier in a single-sideband phone superheterodyne receiver?",opts:["RF oscillator","IF filter","Balanced modulator","Product detector"],ans:3},
+{id:"G8B02",chapter:5,topic:"Receivers",q:"If a receiver mixes a 13.800 MHz VFO with a 14.255 MHz received signal to produce a 455 kHz IF signal, what type of interference will a 13.345 MHz signal produce?",opts:["Local oscillator","Image response","Mixer interference","Intermediate interference"],ans:1},
+{id:"G4A01",chapter:5,topic:"DSP",q:"Which of the following is one use for a DSP in an amateur station?",opts:["To provide adequate grounding","To remove noise from received signals","To increase antenna gain","To increase antenna bandwidth"],ans:1},
+{id:"G7B10",chapter:5,topic:"Amplifiers",q:"Which of the following is a characteristic of a Class A amplifier?",opts:["Low standby power","High Efficiency","No need for bias","Low distortion"],ans:3},
+{id:"G7B12",chapter:5,topic:"Amplifiers",q:"Which of the following is an advantage of a Class C amplifier?",opts:["High efficiency","Linear operation","No need for tuned circuits","All of these answers are correct"],ans:0},
+{id:"G7B14",chapter:5,topic:"Amplifiers",q:"Which of the following describes a linear amplifier?",opts:["Any RF power amplifier used in conjunction with an amateur transceiver","An amplifier whose output preserves the input waveform","A Class C high efficiency amplifier","An amplifier used as a frequency multiplier"],ans:1},
+{id:"G4B09",chapter:5,topic:"S-Meter",q:"How much must the power output of a transmitter be raised to change the S-meter reading on a distant receiver from S8 to S9?",opts:["Approximately 2 times","Approximately 3 times","Approximately 4 times","Approximately 5 times"],ans:2},
+{id:"G4D04",chapter:5,topic:"S-Meter",q:"What does an S-meter measure?",opts:["Conductance","Impedance","Received signal strength","Transmitter power output"],ans:2},
+// Chapter 6 — Antennas
+{id:"G9B04",chapter:6,topic:"Dipoles",q:"What is the low angle azimuthal radiation pattern of an ideal half-wavelength dipole antenna installed 1/2 wavelength high and parallel to the earth?",opts:["It is a figure-eight at right angles to the antenna","It is a figure-eight off both ends of the antenna","It is a circle (equal radiation in all directions)","It has a pair of lobes on one side of the antenna and a single lobe on the other side"],ans:0},
+{id:"G9B10",chapter:6,topic:"Dipoles",q:"What is the approximate length for a 1/2-wave dipole antenna cut for 14.250 MHz?",opts:["8.2 feet","16.4 feet","24.6 feet","32.8 feet"],ans:3},
+{id:"G9B11",chapter:6,topic:"Dipoles",q:"What is the approximate length for a 1/2-wave dipole antenna cut for 3.550 MHz?",opts:["42.2 feet","84.5 feet","131.8 feet","263.6 feet"],ans:1},
+{id:"G9B02",chapter:6,topic:"Verticals",q:"What is an advantage of downward sloping radials on a ground-plane antenna?",opts:["They lower the radiation angle","They bring the feed-point impedance closer to 300 ohms","They increase the radiation angle","They can be adjusted to bring the feed-point impedance closer to 50 ohms"],ans:3},
+{id:"G9B12",chapter:6,topic:"Verticals",q:"What is the approximate length for a 1/4-wave vertical antenna cut for 28.5 MHz?",opts:["8.2 feet","10.5 feet","16.4 feet","21.0 feet"],ans:0},
+{id:"G9C02",chapter:6,topic:"Yagi",q:"What is the approximate length of the driven element of a Yagi antenna?",opts:["1/4 wavelength","1/2 wavelength","3/4 wavelength","1 wavelength"],ans:1},
+{id:"G9C03",chapter:6,topic:"Yagi",q:"Which statement about a three-element single-band Yagi antenna is true?",opts:["The reflector is normally the shortest parasitic element","The director is normally the shortest parasitic element","The driven element is the longest parasitic element","Low feed-point impedance increases bandwidth"],ans:1},
+{id:"G9C04",chapter:6,topic:"Yagi",q:"Which statement about a Yagi antenna is true?",opts:["The reflector is normally the longest parasitic element","The director is normally the longest parasitic element","The reflector is normally the shortest parasitic element","All of the elements must be the same length"],ans:0},
+{id:"G9C07",chapter:6,topic:"Yagi",q:"What does 'front-to-back ratio' mean in reference to a Yagi antenna?",opts:["The number of directors versus the number of reflectors","The relative position of the driven element with respect to the reflectors and directors","The power radiated in the major radiation lobe compared to the power radiated in exactly the opposite direction","The ratio of forward gain to dipole gain"],ans:2},
+{id:"G9C09",chapter:6,topic:"Yagi",q:"What is the approximate maximum theoretical forward gain of a 3 element Yagi antenna?",opts:["9.7 dBi","7.3 dBd","5.4 times the gain of a dipole","All of these choices are correct"],ans:3},
+{id:"G9C11",chapter:6,topic:"Yagi",q:"What is the purpose of a 'gamma match' used with Yagi antennas?",opts:["To match the relatively low feed-point impedance to 50 ohms","To match the relatively high feed-point impedance to 50 ohms","To increase the front to back ratio","To increase the main lobe gain"],ans:0},
+{id:"G9D01",chapter:6,topic:"NVIS",q:"What does the term 'NVIS' mean as related to antennas?",opts:["Nearly Vertical Inductance System","Non-Visible Installation Specification","Non-Varying Impedance Smoothing","Near Vertical Incidence Skywave"],ans:3},
+{id:"G9D02",chapter:6,topic:"NVIS",q:"Which of the following is an advantage of an NVIS antenna?",opts:["Low vertical angle radiation for DX work","High vertical angle radiation for short skip during the day","High forward gain","All of these choices are correct"],ans:1},
+{id:"G9D03",chapter:6,topic:"NVIS",q:"At what height above ground is an NVIS antenna typically installed?",opts:["As close to one-half wave as possible","As close to one wavelength as possible","Height is not critical as long as significantly more than 1/2 wavelength","Between 1/10 and 1/4 wavelength"],ans:3},
+{id:"G9D06",chapter:6,topic:"Log Periodic",q:"Which of the following is an advantage of a log periodic antenna?",opts:["Wide bandwidth","Higher gain per element than a Yagi antenna","Harmonic suppression","Polarization diversity"],ans:0},
+{id:"G9D07",chapter:6,topic:"Log Periodic",q:"Which of the following describes a log periodic antenna?",opts:["Length and spacing of the elements increases logarithmically from one end of the boom to the other","Impedance varies periodically as a function of frequency","Gain varies logarithmically as a function of frequency","SWR varies periodically as a function of boom length"],ans:0},
+{id:"G9A01",chapter:6,topic:"Feed Lines",q:"Which of the following factors help determine the characteristic impedance of a parallel conductor antenna feedline?",opts:["The distance between the centers of the conductors and the radius of the conductors","The distance between the centers of the conductors and the length of the line","The radius of the conductors and the frequency of the signal","The frequency of the signal and the length of the line"],ans:0},
+{id:"G9A02",chapter:6,topic:"Feed Lines",q:"What is the typical characteristic impedance of coaxial cables used for antenna feedlines at amateur stations?",opts:["25 and 30 ohms","50 and 75 ohms","80 and 100 ohms","500 and 750 ohms"],ans:1},
+{id:"G9A04",chapter:6,topic:"SWR",q:"What is a common reason for the occurrence of reflected power at the point where a feedline connects to an antenna?",opts:["Operating an antenna at its resonant frequency","Using more transmitter power than the antenna can handle","A difference between feedline impedance and antenna feed point impedance","Feeding the antenna with unbalanced feedline"],ans:2},
+{id:"G9A09",chapter:6,topic:"SWR",q:"What standing-wave-ratio will result from the connection of a 50-ohm feed line to a non-reactive load having a 200-ohm impedance?",opts:["4:1","1:4","2:1","1:2"],ans:0},
+{id:"G9A10",chapter:6,topic:"SWR",q:"What standing-wave-ratio will result from the connection of a 50-ohm feed line to a non-reactive load having a 10-ohm impedance?",opts:["2:1","50:1","1:5","5:1"],ans:3},
+{id:"G9A11",chapter:6,topic:"SWR",q:"What standing-wave-ratio will result from the connection of a 50-ohm feed line to a non-reactive load having a 50-ohm impedance?",opts:["2:1","1:1","50:50","0:0"],ans:1},
+{id:"G9A07",chapter:6,topic:"SWR",q:"How does the attenuation of coaxial cable change as the frequency of the signal it is carrying increases?",opts:["It is independent of frequency","It increases","It decreases","It reaches a maximum at approximately 18 MHz"],ans:1},
+// Chapter 7 — Propagation
+{id:"G3C01",chapter:7,topic:"Ionosphere",q:"Which of the following ionospheric layers is closest to the surface of the Earth?",opts:["The D layer","The E layer","The F1 layer","The F2 layer"],ans:0},
+{id:"G3C04",chapter:7,topic:"Ionosphere",q:"What does the term 'critical angle' mean as used in radio wave propagation?",opts:["The long path azimuth of a distant station","The short path azimuth of a distant station","The lowest takeoff angle that will return a radio wave to the Earth under specific ionospheric conditions","The highest takeoff angle that will return a radio wave to the Earth under specific ionospheric conditions"],ans:3},
+{id:"G3C05",chapter:7,topic:"Ionosphere",q:"Why is long distance communication on the 40, 60, 80 and 160 meter bands more difficult during the day?",opts:["The F layer absorbs these frequencies during daylight hours","The F layer is unstable during daylight hours","The D layer absorbs these frequencies during daylight hours","The E layer is unstable during daylight hours"],ans:2},
+{id:"G3B09",chapter:7,topic:"Propagation",q:"What is the maximum distance along the Earth's surface that is normally covered in one hop using the F2 region?",opts:["180 miles","1,200 miles","2,500 miles","12,000 miles"],ans:2},
+{id:"G3B10",chapter:7,topic:"Propagation",q:"What is the maximum distance along the Earth's surface that is normally covered in one hop using the E region?",opts:["180 miles","1,200 miles","2,500 miles","12,000 miles"],ans:1},
+{id:"G3C03",chapter:7,topic:"Propagation",q:"Why is the F2 region mainly responsible for the longest distance radio wave propagation?",opts:["Because it is the densest ionospheric layer","Because it does not absorb radio waves as much as other ionospheric regions","Because it is the highest ionospheric region","All of these choices are correct"],ans:2},
+{id:"G3A09",chapter:7,topic:"Solar",q:"What is the effect on radio communications when sunspot numbers are high?",opts:["High-frequency radio signals become weak and distorted","Frequencies above 300 MHz become usable for long-distance communication","Long-distance communication in the upper HF and lower VHF range is enhanced","Long-distance communication in the upper HF and lower VHF range is diminished"],ans:2},
+{id:"G3A10",chapter:7,topic:"Solar",q:"What is the sunspot number?",opts:["A measure of solar activity based on counting sunspots and sunspot groups","A 3 digit identifier which is used to track individual sunspots","A measure of the radio flux from the sun measured at 10.7 cm","A measure of the sunspot count based on radio flux measurements"],ans:0},
+{id:"G3A11",chapter:7,topic:"Solar",q:"How long is the typical sunspot cycle?",opts:["Approximately 8 minutes","Between 20 and 40 hours","Approximately 28 days","Approximately 11 years"],ans:3},
+{id:"G3A12",chapter:7,topic:"Solar",q:"What is the K-index?",opts:["An index of the relative position of sunspots on the surface of the sun","A measure of the short term stability of the Earth's magnetic field","A measure of the stability of the sun's magnetic field","An index of solar radio flux measured at Boulder, Colorado"],ans:1},
+{id:"G3A13",chapter:7,topic:"Solar",q:"What is the A-index?",opts:["An index of the relative position of sunspots on the surface of the sun","The amount of polarization of the sun's electric field","An indicator of the long term stability of the Earth's geomagnetic field","An index of solar radio flux measured at Boulder, Colorado"],ans:2},
+{id:"G3B01",chapter:7,topic:"MUF/LUF",q:"Which band should offer the best chance for a successful contact if the maximum usable frequency (MUF) between the two stations is 22 MHz?",opts:["10 meters","15 meters","20 meters","40 meters"],ans:2},
+{id:"G3B05",chapter:7,topic:"MUF/LUF",q:"What usually happens to radio waves with frequencies below the maximum usable frequency (MUF) when they are sent into the ionosphere?",opts:["They are bent back to the Earth","They pass through the ionosphere","They are completely absorbed by the ionosphere","They are bent and trapped in the ionosphere to circle the Earth"],ans:0},
+{id:"G3B07",chapter:7,topic:"MUF/LUF",q:"What does MUF stand for?",opts:["The Minimum Usable Frequency for communications between two points","The Maximum Usable Frequency for communications between two points","The Minimum Usable Frequency during a 24 hour period","The Maximum Usable Frequency during a 24 hour period"],ans:1},
+{id:"G3A02",chapter:7,topic:"Solar Disturbances",q:"What effect does a Sudden Ionospheric Disturbance (SID) have on the daytime ionospheric propagation of HF radio waves?",opts:["It disrupts higher-latitude paths more than lower-latitude paths","It disrupts signals on lower frequencies more than those on higher frequencies","It disrupts communications via satellite more than direct communications","None, because only areas on the night side of the Earth are affected"],ans:1},
+{id:"G3A03",chapter:7,topic:"Solar Disturbances",q:"How long does it take the increased ultraviolet and X-ray radiation from solar flares to affect radio-wave propagation on the Earth?",opts:["28 days","Several hours depending on the position of the Earth in its orbit","Approximately 8 minutes","20 to 40 hours after the radiation reaches the Earth"],ans:2},
+{id:"G3A08",chapter:7,topic:"Solar Disturbances",q:"What can be an effect of a geomagnetic storm on radio-wave propagation?",opts:["Improved high-latitude HF propagation","Degraded high-latitude HF propagation","Improved ground-wave propagation","Improved chances of UHF ducting"],ans:1},
+{id:"G3A15",chapter:7,topic:"Solar Disturbances",q:"How long does it take charged particles from Coronal Mass Ejections to affect radio-wave propagation on the Earth?",opts:["28 days","14 days","The effect is instantaneous","20 to 40 hours"],ans:3},
+{id:"G3C13",chapter:7,topic:"NVIS Propagation",q:"What is Near Vertical Incidence Sky-wave (NVIS) propagation?",opts:["Propagation near the MUF","Short distance HF propagation using high elevation angles","Long path HF propagation at sunrise and sunset","Double hop propagation near the LUF"],ans:1},
+// Chapter 8 — Safety
+{id:"G0B04",chapter:8,topic:"Electrical Safety",q:"What is the mechanism by which electrical shock can be lethal?",opts:["Current through the heart can cause the heart to stop pumping","A large voltage field can induce currents in the brain","Heating effects in major organs can cause organ failure","All of these choices are correct"],ans:0},
+{id:"G0B14",chapter:8,topic:"Electrical Safety",q:"What is the maximum amount of electrical current flow through the human body that can be tolerated safely?",opts:["5 microamperes","50 microamperes","500 milliamperes","5 amperes"],ans:1},
+{id:"G0B02",chapter:8,topic:"Wiring",q:"What is the minimum wire size that may be safely used for a circuit that draws up to 20 amperes of continuous current?",opts:["AWG number 20","AWG number 16","AWG number 12","AWG number 8"],ans:2},
+{id:"G0B03",chapter:8,topic:"Wiring",q:"Which size of fuse or circuit breaker would be appropriate to use with a circuit that uses AWG number 14 wiring?",opts:["100 amperes","60 amperes","30 amperes","15 amperes"],ans:3},
+{id:"G0B05",chapter:8,topic:"Protective Components",q:"Which of the following conditions will cause a Ground Fault Circuit Interrupter (GFCI) to disconnect the AC line power to a device?",opts:["Current flowing from the hot wire to the neutral wire","Current flowing from the hot wire to ground","Over-voltage on the hot wire","All of these choices are correct"],ans:1},
+{id:"G0B12",chapter:8,topic:"Protective Components",q:"What is the purpose of a transmitter power supply interlock?",opts:["To prevent unauthorized access to a transmitter","To guarantee that you cannot accidentally transmit out of band","To ensure that dangerous voltages are removed if the cabinet is opened","To shut off the transmitter if too much current is drawn"],ans:2},
+{id:"G4E12",chapter:8,topic:"Generator",q:"Which of the following is a primary reason for not placing a gasoline-fueled generator inside an occupied area?",opts:["Danger of carbon monoxide poisoning","Danger of engine over torque","Lack of oxygen for adequate combustion","Lack of nitrogen for adequate combustion"],ans:0},
+{id:"G0B09",chapter:8,topic:"Lightning",q:"Why is it not safe to use soldered joints with the wires that connect the base of a tower to a system of ground rods?",opts:["The resistance of solder is too high","Solder flux will prevent a low conductivity connection","Solder has too high a dielectric constant to provide adequate lightning protection","A soldered joint will likely be destroyed by the heat of a lightning strike"],ans:3},
+{id:"G0A01",chapter:8,topic:"RF Safety",q:"What is one way that RF energy can affect human body tissue?",opts:["It heats body tissue","It causes radiation poisoning","It causes the blood count to reach a dangerously low level","It cools body tissue"],ans:0},
+{id:"G0A07",chapter:8,topic:"RF Safety",q:"What effect does transmitter duty cycle have when evaluating RF exposure?",opts:["A lower transmitter duty cycle permits greater short-term exposure levels","A higher transmitter duty cycle permits greater short-term exposure levels","Low duty cycle transmitters are exempt from RF exposure evaluation requirements","Only those transmitters that operate at a 100% duty cycle must be evaluated"],ans:0},
+{id:"G0A08",chapter:8,topic:"RF Safety",q:"Which of the following steps must an amateur operator take to ensure compliance with RF safety regulations?",opts:["Post a copy of FCC Part 97 in the station","Post a copy of OET Bulletin 65 in the station","Perform a routine RF exposure evaluation","All of these choices are correct"],ans:2},
+{id:"G0A11",chapter:8,topic:"RF Safety",q:"What precaution should you take if you install an indoor transmitting antenna?",opts:["Locate the antenna close to your operating position to minimize feed line radiation","Position the antenna along the edge of a wall to reduce parasitic radiation","Make sure that MPE limits are not exceeded in occupied areas","No special precautions are necessary if SSB and CW are the only modes used"],ans:2},
+{id:"G0A12",chapter:8,topic:"Tower Safety",q:"What precaution should be taken when making adjustments or repairs to an antenna?",opts:["Ensure that you and the antenna structure are grounded","Turn off the transmitter and disconnect the feedline","Wear a radiation badge","All of these answers are correct"],ans:1},
+];
+
+// =============================================
+// SPACED REPETITION STATE
+// =============================================
+const SESSION_SIZE = 15;
+let state = {};
+let sessionQueue = [];
+let sessionIndex = 0;
+let sessionCorrect = 0;
+let currentQ = null;
+let answered = false;
+let autoAudio = true;
+let filterChapter = 0; // 0 = all
+let missedOnly = false;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('hamStudyState');
+    if (saved) state = JSON.parse(saved);
+  } catch(e) {}
+  // Ensure all questions have state
+  QUESTIONS.forEach(q => {
+    if (!state[q.id]) state[q.id] = { box: 0, nextDue: 0, attempts: 0, correct: 0 };
+  });
+}
+
+function saveState() {
+  try { localStorage.setItem('hamStudyState', JSON.stringify(state)); } catch(e) {}
+}
+
+function getDifficultyLabel(id) {
+  const s = state[id];
+  if (!s || s.attempts === 0) return 'new';
+  if (s.box >= 3) return 'known';
+  return 'learning';
+}
+
+function getFilteredQuestions() {
+  let pool = QUESTIONS;
+  if (filterChapter > 0) pool = pool.filter(q => q.chapter === filterChapter);
+  if (missedOnly) pool = pool.filter(q => {
+    const s = state[q.id];
+    return s && s.attempts > 0 && (s.correct / s.attempts) < 0.7;
+  });
+  return pool;
+}
+
+function buildSessionQueue() {
+  const now = Date.now();
+  const pool = getFilteredQuestions();
+  
+  // Prioritize: due cards first, then new cards, then others
+  const due = pool.filter(q => {
+    const s = state[q.id];
+    return s && s.attempts > 0 && s.nextDue <= now && s.box < 4;
+  });
+  const newCards = pool.filter(q => !state[q.id] || state[q.id].attempts === 0);
+  const rest = pool.filter(q => {
+    const s = state[q.id];
+    return s && s.attempts > 0 && s.nextDue > now;
+  });
+  
+  // Shuffle each group
+  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+  
+  let queue = [...shuffle(due), ...shuffle(newCards), ...shuffle(rest)];
+  return queue.slice(0, SESSION_SIZE);
+}
+
+function updateStats() {
+  const total = QUESTIONS.length;
+  const known = QUESTIONS.filter(q => state[q.id] && state[q.id].box >= 3).length;
+  const learning = QUESTIONS.filter(q => {
+    const s = state[q.id];
+    return s && s.attempts > 0 && s.box < 3;
+  }).length;
+  
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statKnown').textContent = known;
+  document.getElementById('statLearning').textContent = learning;
+  document.getElementById('statSession').textContent = `${Math.min(sessionIndex, SESSION_SIZE)}/${SESSION_SIZE}`;
+  
+  const progress = (sessionIndex / SESSION_SIZE) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+  
+  updateDots();
+}
+
+function updateDots() {
+  const container = document.getElementById('queueDots');
+  container.innerHTML = '';
+  for (let i = 0; i < sessionQueue.length; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    if (i === sessionIndex) dot.classList.add('current');
+    else if (i < sessionIndex) {
+      // we need to know if they got it right — store results
+      if (sessionResults[i] === true) dot.classList.add('done-correct');
+      else if (sessionResults[i] === false) dot.classList.add('done-wrong');
+    }
+    container.appendChild(dot);
+  }
+}
+
+let sessionResults = [];
+
+function startSession() {
+  loadState();
+  sessionQueue = buildSessionQueue();
+  sessionIndex = 0;
+  sessionCorrect = 0;
+  sessionResults = [];
+  
+  document.getElementById('sessionComplete').style.display = 'none';
+  document.getElementById('cardArea').style.display = 'block';
+  document.getElementById('settingsRow').style.display = 'flex';
+  document.getElementById('statsBar').style.display = 'flex';
+  document.getElementById('progressFill').parentElement.style.display = 'block';
+  document.getElementById('queueDots').style.display = 'flex';
+  
+  if (sessionQueue.length === 0) {
+    document.getElementById('questionText').textContent = 'No questions match your current filter. Try changing the chapter or filter.';
+    document.getElementById('optionsArea').innerHTML = '';
+    return;
+  }
+  
+  showQuestion();
+}
+
+function showQuestion() {
+  if (sessionIndex >= sessionQueue.length) {
+    showSessionComplete();
+    return;
+  }
+  
+  answered = false;
+  currentQ = sessionQueue[sessionIndex];
+  const s = state[currentQ.id];
+  
+  document.getElementById('cardCode').textContent = `${currentQ.id} · ${currentQ.topic}`;
+  document.getElementById('questionText').textContent = currentQ.q;
+  
+  const diff = getDifficultyLabel(currentQ.id);
+  const badge = document.getElementById('diffBadge');
+  badge.textContent = diff.charAt(0).toUpperCase() + diff.slice(1);
+  badge.className = `difficulty-badge ${diff}`;
+  
+  // Build options
+  const optArea = document.getElementById('optionsArea');
+  optArea.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  currentQ.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    optArea.appendChild(btn);
+  });
+  
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  
+  updateStats();
+  
+  if (autoAudio) setTimeout(() => readAloud(), 400);
+}
+
+function selectAnswer(chosen, btn) {
+  if (answered) return;
+  answered = true;
+  
+  const correct = currentQ.ans;
+  const allBtns = document.querySelectorAll('.option-btn');
+  
+  allBtns.forEach(b => b.disabled = true);
+  
+  const isCorrect = chosen === correct;
+  const fb = document.getElementById('feedback');
+  
+  if (isCorrect) {
+    btn.classList.add('correct');
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback correct';
+    sessionCorrect++;
+    sessionResults[sessionIndex] = true;
+    
+    // Advance in spaced repetition
+    const s = state[currentQ.id];
+    s.box = Math.min(s.box + 1, 4);
+    const intervals = [1,3,7,14,30];
+    s.nextDue = Date.now() + intervals[s.box] * 86400000;
+    s.attempts++;
+    s.correct++;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[correct].classList.add('reveal-correct');
+    fb.textContent = `✗ The correct answer is: ${currentQ.opts[correct]}`;
+    fb.className = 'feedback wrong';
+    sessionResults[sessionIndex] = false;
+    
+    // Reset in spaced repetition
+    const s = state[currentQ.id];
+    s.box = Math.max(0, s.box - 1);
+    s.nextDue = Date.now() + 3600000; // review in 1 hour
+    s.attempts++;
+  }
+  
+  fb.style.display = 'block';
+  document.getElementById('nextBtn').style.display = 'inline-block';
+  
+  saveState();
+  updateDots();
+  
+  if (autoAudio) {
+    const msg = isCorrect ? 'Correct!' : `Incorrect. The correct answer is: ${currentQ.opts[correct]}`;
+    speak(msg);
+  }
+}
+
+function nextQuestion() {
+  sessionIndex++;
+  showQuestion();
+}
+
+function skipQuestion() {
+  sessionResults[sessionIndex] = null;
+  sessionIndex++;
+  showQuestion();
+}
+
+function showSessionComplete() {
+  document.getElementById('cardArea').style.display = 'none';
+  document.getElementById('queueDots').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+  
+  const total = sessionQueue.length;
+  const pct = total > 0 ? Math.round((sessionCorrect / total) * 100) : 0;
+  
+  document.getElementById('scoreDisplay').textContent = `${pct}%`;
+  document.getElementById('scoreMsg').textContent = 
+    pct >= 80 ? 'Great work! 🎉' : pct >= 60 ? 'Good progress! Keep going.' : 'Keep practicing — you\'ll get there!';
+  document.getElementById('scoreDetail').textContent = 
+    `${sessionCorrect} of ${total} correct this session`;
+  
+  document.getElementById('sessionComplete').style.display = 'block';
+  
+  if (autoAudio) speak(`Session complete. You scored ${pct} percent.`);
+}
+
+// =============================================
+// AUDIO
+// =============================================
+function readAloud() {
+  if (!currentQ) return;
+  const letters = ['A','B','C','D'];
+  let text = currentQ.q + ' ... ';
+  currentQ.opts.forEach((opt, i) => {
+    text += `${letters[i]}. ${opt}. `;
+  });
+  speak(text);
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 0.92;
+  utt.pitch = 1.0;
+  utt.volume = 1.0;
+  window.speechSynthesis.speak(utt);
+}
+
+function toggleAutoAudio() {
+  autoAudio = !autoAudio;
+  const btn = document.getElementById('toggleAudio');
+  btn.textContent = autoAudio ? '🔊 Auto-read on' : '🔇 Auto-read off';
+  btn.classList.toggle('active', autoAudio);
+}
+
+// =============================================
+// FILTERS
+// =============================================
+const chapters = [0,2,3,4,5,6,7,8];
+const chapterNames = ['All chapters','Ch 2: Operating','Ch 3: Rules','Ch 4: Electronics','Ch 5: Modes','Ch 6: Antennas','Ch 7: Propagation','Ch 8: Safety'];
+let filterIdx = 0;
+
+function cycleFilter() {
+  filterIdx = (filterIdx + 1) % chapters.length;
+  filterChapter = chapters[filterIdx];
+  document.getElementById('toggleChapter').textContent = `📂 ${chapterNames[filterIdx]}`;
+  startSession();
+}
+
+function toggleMissedOnly() {
+  missedOnly = !missedOnly;
+  const btn = document.getElementById('toggleMissed');
+  btn.classList.toggle('active', missedOnly);
+  btn.textContent = missedOnly ? '❌ Missed only' : '❌ Missed only';
+  startSession();
+}
+
+// =============================================
+// INIT
+// =============================================
+window.onload = () => {
+  loadState();
+  startSession();
+};
+</script>
+</body>
+</html>
